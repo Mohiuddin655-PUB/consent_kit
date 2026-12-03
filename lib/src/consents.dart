@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'room_choices.dart';
 import 'consent_choice.dart';
 import 'consent_config.dart';
-import 'consent_remote.dart';
 
 /// What the signed-in user's chats let through. The global choice ([ConsentConfig.globalAllows], their settings)
 /// comes first: while it filters a kind, each chat has its own choice, asked once ([needsAsk]) and kept on the backend
@@ -133,32 +132,5 @@ class Consents extends ChangeNotifier {
       }
       return false;
     }
-  }
-
-  /// The user's global choice of [kind] shared for their partners' phones ([partnerAllows]); throws what the backend
-  /// threw. The app calls it with each change of its own setting.
-  Future<void> shareGlobal(String kind, {required bool allowed}) async {
-    final uid = _uid;
-    if (uid.isEmpty) throw StateError('Consents: signed out');
-    try {
-      await _config.remote.writeGlobal(uid, kind, allowed: allowed);
-    } on Object catch (error, stack) {
-      _config.onError?.call(error, stack, 'share');
-      rethrow;
-    }
-  }
-
-  /// Whether [partner] lets [kind] come to them unfiltered in [room], for the sender's own check: allowed in [room],
-  /// or everywhere by their shared global choice ([byDefault] when they never set one). Without [Consents.init] (a
-  /// background engine), so it takes the [remote]. Throws what the backend threw: the caller keeps the filter then.
-  static Future<bool> partnerAllows(
-    ConsentRemote remote, {
-    required String room,
-    required String partner,
-    required String kind,
-    required bool byDefault,
-  }) async {
-    final (chat, global) = await (remote.read(room, partner), remote.readGlobal(partner)).wait;
-    return chat[kind] == true || (global[kind] ?? byDefault);
   }
 }

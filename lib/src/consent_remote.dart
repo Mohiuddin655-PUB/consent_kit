@@ -6,11 +6,4 @@ abstract interface class ConsentRemote {
 
   /// [uid]'s choice of [kind] in [room], theirs alone to write; writing it twice does no harm.
   Future<void> write(String room, String uid, String kind, {required bool allowed});
-
-  /// [uid]'s global choices as their partners may read them: `true` unfiltered everywhere, `false` filtered; a kind
-  /// they never set is missing.
-  Future<Map<String, bool>> readGlobal(String uid);
-
-  /// [uid]'s global choice of [kind] shared for their partners, theirs alone to write.
-  Future<void> writeGlobal(String uid, String kind, {required bool allowed});
 }

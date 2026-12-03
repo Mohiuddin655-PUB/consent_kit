@@ -7,7 +7,6 @@ What a chat lets through, for any app and any backend. No external package. The 
 - While it filters, each chat has the user's own choice for that chat only, asked once (`needsAsk`), kept on the
   backend and written by the user alone. Turned off again from the chat (`choose(..., allowed: false)`).
 - An open chat still unread is read again when the network comes back (`onlineChanges`); `onChoice` tells each choice.
-- A sender's check reads the partner's choice (`partnerAllows`): the chat's own, else their shared global one.
 
 - On screen, `ConsentBuilder` opens and closes the chat itself and rebuilds only when that kind's state changes:
   `ConsentBuilder(room: room, kind: 'photo', builder: (context, state) => ...)` (`allows`, `needsAsk`, `allowedHere`).
@@ -22,8 +21,4 @@ if (Consents.i.needsAsk(room, 'photo')) askPopup();      // the app's own popup,
 await Consents.i.choose(room, 'photo', allowed: true);   // false: refused, and undone
 Consents.i.allows(room, 'photo');                        // show it unfiltered
 Consents.i.allowedHere(room, 'photo');                   // allowed here only: offer to turn it off
-await Consents.i.shareGlobal('photo', allowed: true);    // the setting changed: partners' phones learn it
-
-// The sender's phone, before it sends: the partner's choice, theirs in the room or everywhere.
-await Consents.partnerAllows(remote, room: room, partner: partner, kind: 'photo', byDefault: false);
 ```
